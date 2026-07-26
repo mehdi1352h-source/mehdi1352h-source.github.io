@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rayan — Claim, Evidence, Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F4EE;
+    --paper-dim:#EFEBE1;
+    --ink:#1C1B18;
+    --ink-soft:#5B5749;
+    --rule:#D9D3C3;
+    --supported:#2B6357;
+    --supported-bg:#E4ECE9;
+    --rejected:#9C4A3B;
+    --rejected-bg:#F1E4E0;
+    --unknown:#9C7A2E;
+    --unknown-bg:#F1E9D4;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--unknown-bg); }
+
+  a{ color:inherit; }
+
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  header.hero{
+    padding:96px 0 64px;
+    border-bottom:1px solid var(--rule);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:22px;
+  }
+  h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:700;
+    font-size:clamp(38px,7vw,58px);
+    line-height:1.06;
+    margin:0 0 22px;
+    letter-spacing:-0.01em;
+  }
+  .lede{
+    font-size:19px;
+    color:var(--ink-soft);
+    max-width:56ch;
+    margin:0 0 34px;
+  }
+  .method-thread{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.02em;
+  }
+  .method-thread span{
+    padding:6px 12px 6px 0;
+    display:flex;
+    align-items:center;
+  }
+  .method-thread span:not(:last-child)::after{
+    content:"→";
+    margin-left:12px;
+    color:var(--rule);
+  }
+
+  section.intro{ padding:56px 0; border-bottom:1px solid var(--rule); }
+  section.intro p{ font-size:16.5px; max-width:60ch; }
+  section.intro p + p{ margin-top:14px; }
+
+  section.records{ padding:64px 0 40px; }
+  .records h2{
+    font-family:'Source Serif 4',serif;
+    font-size:26px;
+    margin:0 0 8px;
+  }
+  .records > .wrap-note{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin-bottom:44px;
+  }
+
+  .case{
+    background:var(--paper-dim);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:32px 30px 30px;
+    margin-bottom:28px;
+    position:relative;
+  }
+  .case-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .case-id{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.06em;
+  }
+  .stamp{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:5px 10px;
+    border-radius:2px;
+    white-space:nowrap;
+    transform:rotate(-1.5deg);
+  }
+  .stamp.supported{ color:var(--supported); background:var(--supported-bg); border:1px solid var(--supported); }
+  .stamp.mixed{ color:var(--unknown); background:var(--unknown-bg); border:1px solid var(--unknown); }
+  .stamp.rejected{ color:var(--rejected); background:var(--rejected-bg); border:1px solid var(--rejected); }
+
+  .case h3{
+    font-family:'Source Serif 4',serif;
+    font-size:22px;
+    margin:6px 0 18px;
+  }
+  .q{
+    font-size:15px;
+    color:var(--ink-soft);
+    border-left:2px solid var(--rule);
+    padding-left:14px;
+    margin-bottom:20px;
+  }
+  .q b{ color:var(--ink); font-weight:600; }
+
+  .claim{ margin-bottom:16px; padding-bottom:16px; border-bottom:1px dashed var(--rule); }
+  .claim:last-of-type{ border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  .claim-row{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+  .claim-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:500;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:2px 7px;
+    border-radius:2px;
+  }
+  .claim-tag.supported{ color:var(--supported); background:var(--supported-bg); }
+  .claim-tag.rejected{ color:var(--rejected); background:var(--rejected-bg); }
+  .claim-tag.unknown{ color:var(--unknown); background:var(--unknown-bg); }
+  .claim-text{ font-size:15.5px; font-weight:500; }
+  .claim-evidence{ font-size:14.5px; color:var(--ink-soft); margin:0; padding-left:2px; }
+
+  .decision{
+    margin-top:22px;
+    padding-top:18px;
+    border-top:1px solid var(--rule);
+    font-size:15.5px;
+  }
+  .decision b{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:block;
+    margin-bottom:6px;
+  }
+
+  footer{
+    padding:64px 0 96px;
+    border-top:1px solid var(--rule);
+    margin-top:20px;
+  }
+  footer .promise{
+    font-family:'Source Serif 4',serif;
+    font-size:21px;
+    line-height:1.5;
+    max-width:44ch;
+    margin:0 0 26px;
+  }
+  footer p.small{
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+
+  @media (max-width:600px){
+    header.hero{ padding:64px 0 44px; }
+    .case{ padding:24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Rayan — Claim / Evidence / Audit</div>
+    <h1>We don't rank products. We check what's claimed about them.</h1>
+    <p class="lede">Every listing below started as a real question someone actually had. Each claim is traced to a named source. Where the evidence disagrees with itself, we say so instead of picking a winner.</p>
+    <div class="method-thread">
+      <span>Question</span><span>Claim</span><span>Evidence</span><span>Audit</span><span>Decision</span>
+    </div>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="wrap">
+    <p>This isn't a review site and it isn't a brand comparison. Nobody paid to be listed and nobody paid to be left out. When a claim can't be verified, the record says "insufficient evidence" instead of guessing — that outcome is treated as a valid, complete answer, not a failure.</p>
+    <p>This is early. Three real cases so far, done by hand, for real decisions. It will grow one honest case at a time.</p>
+  </div>
+</section>
+
+<section class="records">
+  <div class="wrap">
+    <h2>Case records</h2>
+    <div class="wrap-note">Newest first.</div>
+
+    <!-- CASE 3 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-003 · 25 Jul 2026</div>
+        <div class="stamp rejected">Not found — verified</div>
+      </div>
+      <h3>A meat grinder that's dishwasher-safe (except the motor)</h3>
+      <div class="q"><b>Question:</b> Is there an electric meat grinder where every part except the motor is genuinely dishwasher-safe — not "dishwasher safe" as a marketing line, but confirmed by the maker's own instructions?</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">Bosch (3 models checked)</span></div>
+        <p class="claim-evidence">Bosch's own manuals for the MFW68660, MFW45020 and MUZ5FW1 all explicitly say: don't wash the aluminium body, worm gear or threaded ring in a dishwasher.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">KitchenAid grinder attachment</span></div>
+        <p class="claim-evidence">KitchenAid's official care page: metal body, screw, tray and even the steel blade are hand-wash only. Only the plastic sausage-stuffer parts and the brush are dishwasher-safe.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">Kenwood (5 models) &amp; Duronic MG301</span></div>
+        <p class="claim-evidence">Four of five Kenwood manuals checked say hand-wash only. One listing for the Kenwood MG510 claims full dishwasher safety — but a second manual for the same model says the opposite. Logged as an unresolved contradiction, not treated as a yes.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag unknown">Unverified candidate</span><span class="claim-text">Third-party stainless attachments (e.g. generic "GVODE"-style listings)</span></div>
+        <p class="claim-evidence">Sellers claim genuine stainless steel and full dishwasher safety. No manufacturer care page and no long-term user report found either way.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        Among established brands with an official manual, none confirm the requirement — the opposite is stated outright, repeatedly. A couple of unbranded listings claim it but are unverified. Honest answer: not found, not "close enough."
+      </div>
+    </div>
+
+    <!-- CASE 7 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-007 · 26 Jul 2026</div>
+        <div class="stamp mixed">Confirmed, with a caveat</div>
+      </div>
+      <h3>Portable air conditioner right now, mid-heatwave</h3>
+      <div class="q"><b>Question:</b> What's actually the best portable AC to buy right now — not in a normal month?</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">"Evaporative coolers" are a type of air conditioner</span></div>
+        <p class="claim-evidence">They add moisture to the air. In a humid UK heatwave that makes the room feel muggier, not cooler — a real category-confusion in how these are marketed.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Most rated compressor units are currently sold out or on a waiting list</span></div>
+        <p class="claim-evidence">Three independent UK sources, checked separately, all report the same thing this month: the current heatwave has cleared shelves of the well-rated models.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        Sizing rule: ~350 BTU per m² of room (add 15–25% for south-facing windows or high ceilings). Right now, buy on real stock, not just reputation — check availability before picking a specific model.
+      </div>
+    </div>
+
+    <!-- CASE 6 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-006 · 26 Jul 2026</div>
+        <div class="stamp supported">Popular belief — confirmed, not hype</div>
+      </div>
+      <h3>Is "Daikin or Mitsubishi Electric" actually the best fixed AC, or just reputation?</h3>
+      <div class="q"><b>Question:</b> Everyone says these two brands are the best split-system air conditioners. Is that marketing repeated as fact, or does it hold up?</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Both genuinely lead the professionally-installed category</span></div>
+        <p class="claim-evidence">An HVAC trade source asked installers, off the record, which brand they'd put in their own home — Mitsubishi Electric won that question consistently. A separate UK-specific source independently confirms Daikin's Perfera line leads the market on seasonal heating efficiency.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">"Only these two are good"</span></div>
+        <p class="claim-evidence">A professional installer source rates Fujitsu as equally excellent, especially for extreme cold-climate heating — the claim of exclusivity overstates it.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        The popular belief checks out — unusual for these audits, and worth saying plainly when it happens. Daikin edges ahead on efficiency and warranty length; Mitsubishi edges ahead on extreme-cold heating. Fujitsu belongs in the same conversation.
+      </div>
+    </div>
+
+    <!-- CASE 5 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-005 · 26 Jul 2026</div>
+        <div class="stamp supported">Verified</div>
+      </div>
+      <h3>A Ring-equivalent doorbell/security camera without a subscription</h3>
+      <div class="q"><b>Question:</b> Something with the same quality as Ring — person detection, package alerts, two-way audio — without paying monthly for the features that matter.</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">"Ring and Wyze work fully without a subscription"</span></div>
+        <p class="claim-evidence">An independent home-security review site confirms: both allow only basic live viewing for free — recording and smart detection require a paid plan on both.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Eufy Security S330 matches Ring/Nest feature-for-feature with no recurring fee</span></div>
+        <p class="claim-evidence">A source aggregating 12 professional review outlets (including Wirecutter and PCMag) converges on this specifically for the S330 — not a single reviewer's opinion.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        Eufy Security S330 for most households; Aqara G410 as the pick if the home runs on Apple HomeKit specifically. Both store locally, no monthly fee.
+      </div>
+    </div>
+
+    <!-- CASE 4 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-004 · 26 Jul 2026</div>
+        <div class="stamp supported">Verified — changes monthly</div>
+      </div>
+      <h3>Cordless vacuum: flagship-level suction, without the flagship price</h3>
+      <div class="q"><b>Question:</b> Is there a cordless vacuum that genuinely performs close to the market leader (Dyson) for meaningfully less money — or is "just as good" always an exaggeration?</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Dyson remains the tested performance benchmark</span></div>
+        <p class="claim-evidence">An independent lab that buys every unit with its own money and has tested 120+ models measured Dyson's suction figures directly, across several consecutive months.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">A genuine "best value" alternative exists and is independently verified</span></div>
+        <p class="claim-evidence">The same lab names a different "close to flagship performance, lower price" winner most months — currently the Levoit LVAC-200. The specific model changes over time, so the category claim holds even though the exact pick doesn't stay fixed.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        Levoit LVAC-200 is the current evidence-backed pick for flagship-adjacent performance at a lower price — check the same source before buying, since this ranking moves month to month.
+      </div>
+    </div>
+
+    <!-- CASE 2 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-001 · 25 Jul 2026</div>
+        <div class="stamp supported">Verified — with a real trade-off</div>
+      </div>
+      <h3>Kowa BD II 10x42 XD — value binoculars vs. a premium brand</h3>
+      <div class="q"><b>Question:</b> Is this a genuinely good value pair of binoculars, or is "good value" just what the price tag implies?</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Widest field of view measured in its class</span></div>
+        <p class="claim-evidence">An independent optics-testing lab measured this directly rather than repeating the spec sheet.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Center-image sharpness close to Kowa's own flagship line</span></div>
+        <p class="claim-evidence">One detailed independent side-by-side review — a single comparison, not a lab average.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag supported">Supported</span><span class="claim-text">Edge sharpness falls off noticeably vs. true flagship optics</span></div>
+        <p class="claim-evidence">A long-term owner of both this and a true flagship pair reported a real, specific drop-off toward the edge of the view.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag unknown">Insufficient evidence</span><span class="claim-text">Claim that overall sharpness is soft even next to older, cheaper binoculars</span></div>
+        <p class="claim-evidence">One unreplicated bench test says this. It conflicts with two independent professional reviews. Logged, not dismissed, not treated as proof.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        Genuinely strong value at the center of the image, with a real, documented edge-sharpness trade-off versus true flagship glass. Fine for centered viewing; matters for wide-field scanning work.
+      </div>
+    </div>
+
+    <!-- CASE 1 -->
+    <div class="case">
+      <div class="case-head">
+        <div class="case-id">FV-000 · 25 Jul 2026</div>
+        <div class="stamp mixed">In progress</div>
+      </div>
+      <h3>UK campervan under 6m / 3.5t for full-time living</h3>
+      <div class="q"><b>Question:</b> Which UK campervan meets a full list of real constraints — usable kitchen and bathroom, semi off-road capable, 3 days off-grid on lithium and solar, under 6m, under 3.5 tonnes?</div>
+
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">VW Grand California 600 4Motion available under 3,500kg</span></div>
+        <p class="claim-evidence">Independent owner reports converge: the 4x4 version isn't offered at that weight at all.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag rejected">Not supported</span><span class="claim-text">Specific Robeta Adonis weight and battery figures circulating online</span></div>
+        <p class="claim-evidence">Base battery is 100Ah, not the 200Ah claimed. The 4x4 version was still listed as "coming," not shipping, at time of check.</p>
+      </div>
+      <div class="claim">
+        <div class="claim-row"><span class="claim-tag unknown">Insufficient evidence</span><span class="claim-text">Real-world payload of the WildAx Solaris XL</span></div>
+        <p class="claim-evidence">Three reviewers say roughly 350–400kg. One says 550kg. Unresolved — flagged for the buyer to confirm on the actual plated weight of any specific used van before buying.</p>
+      </div>
+
+      <div class="decision">
+        <b>Decision</b>
+        Paused, honestly, at a budget question — not finished for the sake of finishing.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="promise">If we don't know, we say so. That's the whole method — not a slogan on the page, a rule the page has to keep.</p>
+    <p class="small">Rayan is one person's evidence-first audits, published as they're finished — not a company, not a store, no ads, no affiliate links yet.</p>
+  </div>
+</footer>
+
+</body>
+</html>
